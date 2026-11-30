@@ -10,6 +10,8 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
@@ -29,9 +31,23 @@ public class ProjectConfig {
     }
 
     @Bean
+    public PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    @Bean
     public UserDetailsService userDetailsService() {
-        UserDetails user= User.withUsername("user").password("{noop}user@123").authorities("read").build();
-        UserDetails admin= User.withUsername("admin").password("{noop}admin@123").authorities("admin").build();
+        UserDetails user= User
+                .withUsername("user")
+                .password("{noop}user@123")
+                .authorities("read")
+                .build();
+
+        UserDetails admin= User
+                .withUsername("admin")
+                .password("{bcrypt}$2a$12$sZ4QmZh.Vi9/Bn8b1WlCteHxgxMgljuoOWOMdqr4vGwKHcYv0UAxO")
+                .authorities("admin")
+                .build();
 
         return new InMemoryUserDetailsManager(user, admin);
     }
