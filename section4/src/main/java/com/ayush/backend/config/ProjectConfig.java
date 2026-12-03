@@ -18,9 +18,12 @@ import static org.springframework.security.config.Customizer.withDefaults;
 public class ProjectConfig {
     @Bean
     public SecurityFilterChain defaultSecurityFilterChain(HttpSecurity http) {
-        http.authorizeHttpRequests((requests) -> requests
+        http
+                .csrf(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests((requests) -> requests
                 .requestMatchers("/api/accounts", "/api/balances", "/api/cards", "/api/loans").authenticated()
-                .requestMatchers("/api/contacts", "/api/notices").permitAll());
+                .requestMatchers("/api/contacts", "/api/notices", "/api/auth/register").permitAll());
+
         http.formLogin(AbstractHttpConfigurer::disable);
         http.httpBasic(withDefaults());
         return http.build();
